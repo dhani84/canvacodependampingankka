@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop Digitalisasi Pembelajaran - Koding &amp; AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .timeline-line {
+      background: linear-gradient(180deg, #3B82F6 0%, #F97316 50%, #3B82F6 100%);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #3B82F6, #F97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .step-badge {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+    }
+    .activity-item {
+      border-left: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+    .activity-item:hover {
+      border-left-color: #F97316;
+      background: rgba(249, 115, 22, 0.05);
+    }
+    .pillar-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #3B82F6, #F97316);
+    }
+    .scroll-section {
+      scroll-margin-top: 80px;
+    }
+    .choice-button {
+      transition: all 0.3s ease;
+    }
+    .choice-button:hover {
+      transform: translateX(4px);
+    }
+    .participant-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .participant-modal.active {
+      display: flex;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-white text-gray-800">
+  <div id="app-wrapper" class="h-full w-full overflow-auto"><!-- Participant Introduction Modal --> <!-- Admin Access Modal -->
+   <div id="admin-modal" class="participant-modal">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 border-2 border-purple-500">
+     <div class="text-center mb-6">
+      <div class="text-5xl mb-3">
+       🔐
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">Akses Admin</h2>
+      <p class="text-gray-600">Masukkan kode akses admin untuk mengunduh data</p>
+     </div>
+     <form onsubmit="handleAdminAccess(event)" class="space-y-5">
+      <div><label for="admin-password" class="block text-sm font-semibold text-gray-700 mb-2">🔑 Kode Akses Admin</label> <input type="password" id="admin-password" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-gray-800" placeholder="Masukkan kode akses" required>
+      </div><button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 rounded-xl transition-all transform hover:scale-105"> 🔓 Buka Akses Admin </button> <button type="button" onclick="closeAdminModal()" class="w-full bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-xl transition-all"> ✕ Kembali </button>
+     </form>
+     <div id="admin-error" class="hidden mt-4 p-3 bg-red-100 border-2 border-red-500 rounded-lg">
+      <p class="text-red-700 text-sm font-semibold">❌ Kode akses salah!</p>
+     </div>
+    </div>
+   </div>
+   <div id="participant-modal" class="participant-modal active">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 border-2 border-blue-500">
+     <div class="text-center mb-6">
+      <div class="text-5xl mb-3">
+       👋
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">Selamat Datang!</h2>
+      <p class="text-gray-600">Mari memperkenalkan diri Bapak/Ibu sebelum memulai workshop</p>
+     </div>
+     <form onsubmit="handleParticipantIntroductionSubmit(event)" class="space-y-5">
+      <div><label for="participant-name" class="block text-sm font-semibold text-gray-700 mb-2">📝 Nama Lengkap</label> <input type="text" id="participant-name" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-gray-800" placeholder="Contoh: Ibu Siti Nurhaliza" required autofocus>
+      </div>
+      <div><label for="participant-school" class="block text-sm font-semibold text-gray-700 mb-2">🏫 Sekolah/Institusi</label> <input type="text" id="participant-school" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-gray-800" placeholder="Contoh: SDN Maju Jaya atau SMA Budi Utama" required>
+      </div>
+      <div><label for="participant-subject" class="block text-sm font-semibold text-gray-700 mb-2">📚 Mata Pelajaran yang Diampu</label> <input type="text" id="participant-subject" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-gray-800" placeholder="Contoh: Bahasa Indonesia, Matematika, IPA, dll" required>
+      </div><button type="submit" id="submit-name-btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 rounded-xl transition-all transform hover:scale-105"> 🚀 Mulai Workshop </button> <button type="button" onclick="openAdminModal()" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-3 rounded-xl transition-all transform hover:scale-105 text-sm"> 🔐 Akses Admin </button>
+     </form>
+    </div>
+   </div><!-- Navigation -->
+   <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+     <div class="flex items-center justify-between flex-col gap-3 w-full">
+      <div id="logo-container" class="w-full h-20 rounded-xl bg-gradient-to-br from-blue-500 to-orange-500 flex items-center justify-center overflow-hidden"><img id="logo-image" src="" alt="Logo" class="w-full h-full object-contain p-2" loading="lazy" onerror="document.getElementById('logo-image').classList.add('hidden'); document.getElementById('logo-fallback').classList.remove('hidden');">
+       <svg id="logo-fallback" class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+       </svg>
+      </div>
+      <div class="text-center w-full">
+       <h1 id="nav-title" class="font-bold text-gray-800 text-sm md:text-base">Workshop Digitalisasi Pembelajaran</h1>
+       <p class="text-xs text-gray-500">Koding &amp; Kecerdasan Artifisial</p>
+       <p id="participant-name-display" class="text-xs text-blue-600 font-semibold mt-1"></p>
+      </div>
+      <div class="hidden md:flex items-center gap-1 text-sm"><a href="#pembukaan" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Pembukaan</a> <a href="#diskusi" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Diskusi</a> <a href="#refleksi" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Refleksi</a> <a href="#memahami" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Memahami</a> <a href="#mengaplikasi" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Mengaplikasi</a> <a href="#merefleksi" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Merefleksi</a> <a href="#penutup" class="px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-colors">Penutup</a>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <header class="relative bg-gradient-to-br from-gray-50 via-white to-blue-50 py-16 md:py-24 overflow-hidden">
+    <div class="absolute inset-0 opacity-30">
+     <div class="absolute top-20 left-10 w-64 h-64 bg-blue-200 rounded-full blur-3xl"></div>
+     <div class="absolute bottom-10 right-10 w-80 h-80 bg-orange-200 rounded-full blur-3xl"></div>
+    </div>
+    <div class="relative max-w-5xl mx-auto px-4 text-center">
+     <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg> Pendampingan Koding &amp; AI
+     </div>
+     <h1 id="main-title" class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 mb-6 leading-tight">Alur Belajar <span class="gradient-text">Workshop</span><br>
+       Digitalisasi Pembelajaran</h1>
+     <p id="subtitle" class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-10">Mengintegrasikan Berpikir Komputasional dalam Pembelajaran Lintas Mata Pelajaran</p>
+     <div class="flex flex-wrap justify-center gap-4">
+      <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-md">
+       <div class="w-3 h-3 bg-blue-500 rounded-full"></div><span class="text-sm font-medium text-gray-700">6 Tahapan Pembelajaran</span>
+      </div>
+      <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-md">
+       <div class="w-3 h-3 bg-orange-500 rounded-full"></div><span class="text-sm font-medium text-gray-700">4 Pilar Berpikir Komputasional</span>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-6xl mx-auto px-4 py-12"><!-- Timeline Overview -->
+    <div class="mb-16">
+     <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-8">📊 Tahapan Workshop</h2>
+     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"><a href="#pembukaan" class="group p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">1️⃣</span>
+       </div><p class="text-xs font-medium">Pembukaan</p></a> <a href="#diskusi" class="group p-4 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">2️⃣</span>
+       </div><p class="text-xs font-medium">Diskusi Peer</p></a> <a href="#refleksi" class="group p-4 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">3️⃣</span>
+       </div><p class="text-xs font-medium">Refleksi Awal</p></a> <a href="#memahami" class="group p-4 bg-gradient-to-br from-orange-600 to-red-500 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">4️⃣</span>
+       </div><p class="text-xs font-medium">Memahami</p></a> <a href="#mengaplikasi" class="group p-4 bg-gradient-to-br from-gray-600 to-gray-700 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">5️⃣</span>
+       </div><p class="text-xs font-medium">Mengaplikasi</p></a> <a href="#penutup" class="group p-4 bg-gradient-to-br from-blue-500 to-orange-500 rounded-2xl text-white text-center card-hover">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform"><span class="text-lg font-bold">6️⃣</span>
+       </div><p class="text-xs font-medium">Penutup</p></a>
+     </div>
+    </div><!-- Section 1: Pembukaan -->
+    <section id="pembukaan" class="scroll-section mb-16">
+     <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl font-bold">🎯</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Pembukaan &amp; Asesmen Awal</h2>
+         <p class="text-blue-100 text-sm">Membangun konteks dan mengukur pemahaman awal</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8"><!-- Pertanyaan Pemantik -->
+       <div class="mb-8">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-2xl">
+          💭
+         </div>
+         <h3 class="text-lg font-bold text-gray-800">Pertanyaan Pemantik</h3>
+        </div>
+        <div class="bg-gradient-to-r from-blue-50 to-orange-50 rounded-2xl p-6 border-l-4 border-blue-500 mb-6">
+         <p class="text-gray-700 italic text-lg leading-relaxed">"Menurut Bapak/Ibu, apakah berpikir komputasional hanya bisa diajarkan di mata pelajaran informatika?"</p>
+        </div><!-- Polling Pertanyaan Pemantik -->
+        <div class="bg-white rounded-xl border-2 border-blue-300 p-6 hover:border-blue-400 transition-colors">
+         <div class="flex items-start gap-4 mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+           ❓
+          </div>
+          <div class="flex-1">
+           <p class="font-bold text-gray-800 leading-relaxed">Jawab dengan memilih salah satu pilihan di bawah</p>
+          </div>
+         </div>
+         <div class="space-y-3 mb-6" id="responses-guiding-question">
+          <div class="text-gray-500 text-sm text-center py-4">
+           Memuat hasil voting...
+          </div>
+         </div>
+         <div class="space-y-3"><button onclick="handleGuidingQuestionVote(event, 'Ya, hanya untuk informatika')" class="w-full choice-button group bg-green-50 hover:bg-green-100 border-2 border-green-300 hover:border-green-500 rounded-lg p-4 transition-all text-left">
+           <div class="flex items-center justify-between">
+            <div>
+             <p class="font-semibold text-gray-800 group-hover:text-green-700">✅ Ya</p>
+             <p class="text-xs text-gray-600 mt-1">Hanya untuk informatika saja</p>
+            </div>
+            <div class="w-6 h-6 border-2 border-green-400 rounded-full group-hover:bg-green-400 transition-colors"></div>
+           </div></button> <button onclick="handleGuidingQuestionVote(event, 'Tidak, bisa diajarkan lintas mata pelajaran')" class="w-full choice-button group bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 hover:border-blue-500 rounded-lg p-4 transition-all text-left">
+           <div class="flex items-center justify-between">
+            <div>
+             <p class="font-semibold text-gray-800 group-hover:text-blue-700">❌ Tidak</p>
+             <p class="text-xs text-gray-600 mt-1">Bisa diajarkan lintas mata pelajaran</p>
+            </div>
+            <div class="w-6 h-6 border-2 border-blue-400 rounded-full group-hover:bg-blue-400 transition-colors"></div>
+           </div></button> <button onclick="handleGuidingQuestionVote(event, 'Tidak Tahu')" class="w-full choice-button group bg-yellow-50 hover:bg-yellow-100 border-2 border-yellow-300 hover:border-yellow-500 rounded-lg p-4 transition-all text-left">
+           <div class="flex items-center justify-between">
+            <div>
+             <p class="font-semibold text-gray-800 group-hover:text-yellow-700">❓ Tidak Tahu</p>
+             <p class="text-xs text-gray-600 mt-1">Masih belum pasti</p>
+            </div>
+            <div class="w-6 h-6 border-2 border-yellow-400 rounded-full group-hover:bg-yellow-400 transition-colors"></div>
+           </div></button> <button onclick="toggleOtherInput()" class="w-full choice-button group bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 hover:border-purple-500 rounded-lg p-4 transition-all text-left">
+           <div class="flex items-center justify-between">
+            <div>
+             <p class="font-semibold text-gray-800 group-hover:text-purple-700">➕ Lainnya</p>
+             <p class="text-xs text-gray-600 mt-1">Tuliskan jawaban Anda sendiri</p>
+            </div>
+            <div class="w-6 h-6 border-2 border-purple-400 rounded-full group-hover:bg-purple-400 transition-colors"></div>
+           </div></button>
+          <div id="other-input-container" class="hidden">
+           <div class="bg-gray-50 rounded-lg p-4 border border-gray-300">
+            <p class="text-sm font-medium text-gray-700 mb-3">Silakan jelaskan jawaban Anda:</p>
+            <form onsubmit="handleGuidingQuestionOther(event)" class="space-y-3"><textarea id="other-text-input" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-none text-sm" rows="2" placeholder="Tuliskan jawaban lainnya..." required></textarea>
+             <div class="flex gap-2 justify-end"><button type="button" onclick="toggleOtherInput()" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"> Batal </button> <button type="submit" class="bg-purple-500 hover:bg-purple-600 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors"> 💬 Kirim Jawaban </button>
+             </div>
+            </form>
+           </div>
+          </div>
+         </div>
+        </div>
+       </div><!-- 4 Pilar -->
+       <div class="mb-8">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-2xl">
+          🏛️
+         </div>
+         <h3 class="text-lg font-bold text-gray-800">Pengenalan 4 Pilar Berpikir Komputasional</h3>
+        </div>
+        <p class="text-gray-600 mb-4">Fasilitator memperkenalkan konsep melalui contoh sederhana:</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 relative">
+         <div class="relative group">
+          <div class="bg-white border-2 border-blue-200 rounded-xl p-4 text-center hover:border-blue-400 transition-colors cursor-help">
+           <div class="text-3xl mb-2">
+            📦
+           </div>
+           <p class="font-semibold text-gray-800 text-sm mb-2">Urai Masalah</p>
+          </div>
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto z-20">
+           <p class="font-bold mb-1">Dekomposisi</p>
+           <p>Memecah masalah besar menjadi bagian-bagian kecil yang lebih mudah dipahami dan diselesaikan</p>
+           <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 transform rotate-45"></div>
+          </div>
+         </div>
+         <div class="relative group">
+          <div class="bg-white border-2 border-orange-200 rounded-xl p-4 text-center hover:border-orange-400 transition-colors cursor-help">
+           <div class="text-3xl mb-2">
+            🔍
+           </div>
+           <p class="font-semibold text-gray-800 text-sm mb-2">Lihat Kesamaan</p>
+          </div>
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto z-20">
+           <p class="font-bold mb-1">Pengenalan Pola</p>
+           <p>Mencari persamaan, kesamaan, dan pola keteraturan dalam data atau masalah</p>
+           <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 transform rotate-45"></div>
+          </div>
+         </div>
+         <div class="relative group">
+          <div class="bg-white border-2 border-gray-300 rounded-xl p-4 text-center hover:border-gray-500 transition-colors cursor-help">
+           <div class="text-3xl mb-2">
+            🎯
+           </div>
+           <p class="font-semibold text-gray-800 text-sm mb-2">Saring Inti</p>
+          </div>
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto z-20">
+           <p class="font-bold mb-1">Abstraksi</p>
+           <p>Fokus pada informasi penting dan mengabaikan detail-detail yang tidak relevan atau tidak penting</p>
+           <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 transform rotate-45"></div>
+          </div>
+         </div>
+         <div class="relative group">
+          <div class="bg-white border-2 border-blue-200 rounded-xl p-4 text-center hover:border-blue-400 transition-colors cursor-help">
+           <div class="text-3xl mb-2">
+            📋
+           </div>
+           <p class="font-semibold text-gray-800 text-sm mb-2">Susun Cara</p>
+          </div>
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto z-20">
+           <p class="font-bold mb-1">Algoritma</p>
+           <p>Menyusun langkah-langkah atau prosedur sistematis untuk menyelesaikan masalah</p>
+           <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 transform rotate-45"></div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Diskusi dengan Rekan Sebelah Section -->
+    <section id="diskusi" class="scroll-section mb-16">
+     <div class="bg-gradient-to-r from-blue-50 to-orange-50 rounded-3xl shadow-lg border-2 border-blue-200 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-blue-500 via-blue-600 to-orange-500 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl">💬</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Diskusi dengan Rekan Sebelah</h2>
+         <p class="text-blue-100 text-sm">Refleksi bersama tentang praktik mengajar saat ini</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <p class="text-gray-700 mb-6 leading-relaxed">Cari rekan sebelah Anda dan diskusikan kedua pertanyaan berikut. Setelah diskusi, jawab melalui polling di bawah!</p><!-- Peer Discussion Polling 1 -->
+       <div class="bg-white rounded-xl border-2 border-blue-300 p-6 mb-6 hover:border-blue-400 transition-colors">
+        <div class="flex items-start gap-4 mb-4">
+         <div class="text-3xl">
+          🎓
+         </div>
+         <div class="flex-1">
+          <p class="font-bold text-gray-800 leading-relaxed text-lg">Apakah selama ini kita <span class="text-blue-600">lebih sering menunjukkan hasil akhir</span>, daripada <span class="text-blue-600">membimbing proses berpikir murid</span>?</p>
+          <p class="text-gray-500 text-sm mt-2">Diskusikan dengan rekan sebelah, lalu pilih jawaban</p>
+         </div>
+        </div>
+        <div class="space-y-3 mb-5" id="responses-peer-discussion-1">
+         <div class="text-gray-500 text-sm text-center py-4">
+          Memuat respon...
+         </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3"><button onclick="handlePeerDiscussionVote(event, 'peer-discussion-1', 'Ya, lebih sering menunjukkan hasil akhir')" class="group bg-red-50 hover:bg-red-100 border-2 border-red-300 hover:border-red-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           👎
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Ya, lebih sering hasil akhir</p></button> <button onclick="handlePeerDiscussionVote(event, 'peer-discussion-1', 'Tidak, sudah seimbang')" class="group bg-yellow-50 hover:bg-yellow-100 border-2 border-yellow-300 hover:border-yellow-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           ⚖️
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Seimbang</p></button> <button onclick="handlePeerDiscussionVote(event, 'peer-discussion-1', 'Tidak tahu / Ragu-ragu')" class="group bg-gray-50 hover:bg-gray-100 border-2 border-gray-300 hover:border-gray-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           🤷
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Tidak tahu</p></button>
+        </div>
+       </div><!-- Peer Discussion Polling 2 -->
+       <div class="bg-white rounded-xl border-2 border-orange-300 p-6 hover:border-orange-400 transition-colors">
+        <div class="flex items-start gap-4 mb-4">
+         <div class="text-3xl">
+          🧠
+         </div>
+         <div class="flex-1">
+          <p class="font-bold text-gray-800 leading-relaxed text-lg">Apakah peserta didik <span class="text-orange-600">diberi ruang untuk mencoba berpikir sendiri</span> sebelum kita <span class="text-orange-600">memberi contoh atau penjelasan</span>?</p>
+          <p class="text-gray-500 text-sm mt-2">Diskusikan dengan rekan sebelah, lalu pilih jawaban</p>
+         </div>
+        </div>
+        <div class="space-y-3 mb-5" id="responses-peer-discussion-2">
+         <div class="text-gray-500 text-sm text-center py-4">
+          Memuat respon...
+         </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3"><button onclick="handlePeerDiscussionVote(event, 'peer-discussion-2', 'Ya, diberi kesempatan berpikir sendiri')" class="group bg-green-50 hover:bg-green-100 border-2 border-green-300 hover:border-green-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           ✅
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Ya, diberi kesempatan</p></button> <button onclick="handlePeerDiscussionVote(event, 'peer-discussion-2', 'Tidak, langsung diberi contoh')" class="group bg-red-50 hover:bg-red-100 border-2 border-red-300 hover:border-red-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           ⏭️
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Tidak, langsung contoh</p></button> <button onclick="handlePeerDiscussionVote(event, 'peer-discussion-2', 'Kadang-kadang saja')" class="group bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 hover:border-blue-500 rounded-lg p-4 transition-all">
+          <div class="text-2xl text-center mb-2">
+           🔄
+          </div><p class="font-semibold text-gray-800 text-sm text-center">Kadang-kadang saja</p></button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 3: Refleksi Awal -->
+    <section id="refleksi" class="scroll-section mb-16">
+     <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl">📝</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Refleksi Awal</h2>
+         <p class="text-orange-100 text-sm">Mengingat dan merefleksikan praktik mengajar</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <div class="bg-gradient-to-r from-blue-50 to-orange-50 rounded-2xl p-6 mb-6">
+        <p class="text-gray-700 leading-relaxed">Peserta diminta mengingat satu materi pada mata pelajaran masing-masing dan menjawab 3 pertanyaan refleksi individu berikut.</p>
+       </div>
+       <div class="space-y-4"><!-- Individual Reflection 1 -->
+        <div class="bg-white rounded-xl border-2 border-blue-200 p-5 hover:border-blue-300 transition-colors">
+         <div class="flex items-start gap-4 mb-4">
+          <div class="text-2xl">
+           💥
+          </div>
+          <div class="flex-1">
+           <p class="font-medium text-gray-800 leading-relaxed">Materi apa dalam mata pelajaran Bapak/Ibu yang <strong class="text-blue-600">paling sering membuat murid bingung</strong> atau sulit memahami?</p>
+          </div>
+         </div>
+         <div class="space-y-3 mb-4" id="responses-individual-1">
+          <div class="text-gray-500 text-sm text-center py-4">
+           Memuat respon...
+          </div>
+         </div>
+         <form class="space-y-3" onsubmit="handleIndividualReflectionSubmit(event, 'individual-1')"><textarea id="input-individual-1" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none text-sm" rows="2" placeholder="Contoh: Tema dalam puisi, fotosintesis, trigonometri, dll..." required></textarea>
+          <div class="flex justify-end"><button type="submit" id="btn-individual-1" class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors"> ✉️ Kirim Jawaban </button>
+          </div>
+         </form>
+        </div><!-- Individual Reflection 2 -->
+        <div class="bg-white rounded-xl border-2 border-orange-200 p-5 hover:border-orange-300 transition-colors">
+         <div class="flex items-start gap-4 mb-4">
+          <div class="text-2xl">
+           🧩
+          </div>
+          <div class="flex-1">
+           <p class="font-medium text-gray-800 leading-relaxed">Bagian mana dari materi tersebut yang sebenarnya <strong class="text-orange-600">menuntut proses berpikir</strong>, tetapi sering terlewatkan dalam pembelajaran?</p>
+          </div>
+         </div>
+         <div class="space-y-3 mb-4" id="responses-individual-2">
+          <div class="text-gray-500 text-sm text-center py-4">
+           Memuat respon...
+          </div>
+         </div>
+         <form class="space-y-3" onsubmit="handleIndividualReflectionSubmit(event, 'individual-2')"><textarea id="input-individual-2" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none text-sm" rows="2" placeholder="Contoh: Menganalisis, mengkritisi, membandingkan, dll..." required></textarea>
+          <div class="flex justify-end"><button type="submit" id="btn-individual-2" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors"> ✉️ Kirim Jawaban </button>
+          </div>
+         </form>
+        </div><!-- Individual Reflection 3 -->
+        <div class="bg-white rounded-xl border-2 border-gray-400 p-5 hover:border-gray-500 transition-colors">
+         <div class="flex items-start gap-4 mb-4">
+          <div class="text-2xl">
+           🔗
+          </div>
+          <div class="flex-1">
+           <p class="font-medium text-gray-800 leading-relaxed">Apakah peserta didik memahami <strong class="text-gray-700">keterkaitan antar bagian materi</strong>, atau melihatnya sebagai potongan informasi yang terpisah?</p>
+          </div>
+         </div>
+         <div class="space-y-3 mb-4" id="responses-individual-3">
+          <div class="text-gray-500 text-sm text-center py-4">
+           Memuat respon...
+          </div>
+         </div>
+         <form class="space-y-3" onsubmit="handleIndividualReflectionSubmit(event, 'individual-3')"><textarea id="input-individual-3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none resize-none text-sm" rows="2" placeholder="Contoh: Mereka hanya hafal topik, tidak tahu aplikasinya. Mereka terpisah-pisah..." required></textarea>
+          <div class="flex justify-end"><button type="submit" id="btn-individual-3" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors"> ✉️ Kirim Jawaban </button>
+          </div>
+         </form>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 4: Aktivitas Memahami -->
+    <section id="memahami" class="scroll-section mb-16">
+     <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl">📚</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Aktivitas Memahami</h2>
+         <p class="text-blue-100 text-sm">Mengenal 4 Pilar Berpikir Komputasional secara eksplisit</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <div class="grid md:grid-cols-2 gap-6"><!-- Pilar 1: Urai Masalah -->
+        <div class="pillar-card bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+         <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg text-2xl">
+           📦
+          </div>
+          <div><span class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Pilar 1</span>
+           <h4 class="text-xl font-bold text-gray-800">Urai Masalah</h4>
+          </div>
+         </div>
+         <p class="text-gray-600 mb-4">Membagi masalah besar menjadi bagian-bagian lebih kecil</p>
+         <div class="bg-blue-50 rounded-xl p-4">
+          <p class="text-sm font-semibold text-blue-700 mb-2">Contoh Penerapan:</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+           <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">•</span> <span><strong>Bahasa Indonesia:</strong> Membedah struktur teks</span></li>
+           <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">•</span> <span><strong>Biologi:</strong> Memecah proses fotosintesis</span></li>
+           <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">•</span> <span><strong>Sejarah:</strong> Mengurai sebab-akibat peristiwa</span></li>
+          </ul>
+         </div>
+        </div><!-- Pilar 2: Lihat Kesamaan -->
+        <div class="pillar-card bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+         <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg text-2xl">
+           🔍
+          </div>
+          <div><span class="text-xs font-semibold text-orange-600 uppercase tracking-wide">Pilar 2</span>
+           <h4 class="text-xl font-bold text-gray-800">Lihat Kesamaan</h4>
+          </div>
+         </div>
+         <p class="text-gray-600 mb-4">Mencari persamaan dan pola keteraturan</p>
+         <div class="bg-orange-50 rounded-xl p-4">
+          <p class="text-sm font-semibold text-orange-700 mb-2">Contoh Penerapan:</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+           <li class="flex items-start gap-2"><span class="text-orange-500 mt-1">•</span> <span><strong>Matematika:</strong> Pola bilangan</span></li>
+           <li class="flex items-start gap-2"><span class="text-orange-500 mt-1">•</span> <span><strong>Bahasa Inggris:</strong> Pola kalimat</span></li>
+           <li class="flex items-start gap-2"><span class="text-orange-500 mt-1">•</span> <span><strong>Geografi:</strong> Pola persebaran penduduk</span></li>
+          </ul>
+         </div>
+        </div><!-- Pilar 3: Saring Inti -->
+        <div class="pillar-card bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+         <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-gray-600 to-gray-700 rounded-2xl flex items-center justify-center shadow-lg text-2xl">
+           🎯
+          </div>
+          <div><span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Pilar 3</span>
+           <h4 class="text-xl font-bold text-gray-800">Saring Inti</h4>
+          </div>
+         </div>
+         <p class="text-gray-600 mb-4">Fokus pada informasi penting, mengabaikan detail tidak relevan</p>
+         <div class="bg-gray-100 rounded-xl p-4">
+          <p class="text-sm font-semibold text-gray-700 mb-2">Contoh Penerapan:</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+           <li class="flex items-start gap-2"><span class="text-gray-500 mt-1">•</span> <span><strong>Pendidikan Pancasila:</strong> Inti nilai Pancasila dalam kasus</span></li>
+           <li class="flex items-start gap-2"><span class="text-gray-500 mt-1">•</span> <span><strong>Ekonomi:</strong> Variabel kunci dalam masalah ekonomi</span></li>
+          </ul>
+         </div>
+        </div><!-- Pilar 4: Susun Cara -->
+        <div class="pillar-card bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow">
+         <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg text-2xl">
+           📋
+          </div>
+          <div><span class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Pilar 4</span>
+           <h4 class="text-xl font-bold text-gray-800">Susun Cara</h4>
+          </div>
+         </div>
+         <p class="text-gray-600 mb-4">Menyusun langkah-langkah sistematis untuk menyelesaikan masalah</p>
+         <div class="bg-gradient-to-br from-blue-50 to-orange-50 rounded-xl p-4">
+          <p class="text-sm font-semibold text-gray-700 mb-2">Contoh Penerapan:</p>
+          <ul class="space-y-2 text-sm text-gray-600">
+           <li class="flex items-start gap-2"><span class="text-blue-500 mt-1">•</span> <span><strong>Mapel Rumpun IPA:</strong> Praktikum dengan langkah sistematis</span></li>
+           <li class="flex items-start gap-2"><span class="text-orange-500 mt-1">•</span> <span><strong>Mapel B. Indo:</strong> Prosedur penyelesaian soal cerita</span></li>
+          </ul>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 5: Aktivitas Mengaplikasi -->
+    <section id="mengaplikasi" class="scroll-section mb-16">
+     <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-orange-600 to-red-500 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl">🚀</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Aktivitas Mengaplikasi</h2>
+         <p class="text-orange-100 text-sm">Merancang aktivitas pembelajaran berbasis pilar BK</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <div class="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-6 mb-6">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-3xl">
+          👥
+         </div>
+         <div>
+          <p class="font-bold text-gray-800">Peserta bekerja per mata pelajaran</p>
+          <p class="text-sm text-gray-600">Kolaborasi untuk merancang aktivitas pembelajaran</p>
+         </div>
+        </div>
+       </div>
+       <div>
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-2xl">
+          ✅
+         </div>
+         <h3 class="text-lg font-bold text-gray-800">Tugas Utama</h3>
+        </div>
+        <div class="bg-blue-600 text-white rounded-2xl p-6 mb-6">
+         <p class="text-lg font-medium leading-relaxed">Merancang <strong>satu aktivitas pembelajaran</strong> yang melatih <strong>minimal 2 pilar</strong> berpikir komputasional</p>
+        </div><!-- Interactive Worksheet -->
+        <div class="bg-white rounded-2xl border-2 border-blue-300 p-6 mb-8">
+         <h4 class="text-lg font-bold text-gray-800 mb-6">📋 Lembar Kerja Interaktif</h4>
+         <form id="worksheet-form" class="space-y-5"><!-- Materi -->
+          <div class="space-y-2"><label for="materi-input" class="block text-sm font-semibold text-gray-700">📖 Materi yang akan diajarkan</label> <textarea id="materi-input" class="w-full p-4 border-2 border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none text-sm" rows="3" placeholder="Contoh: Tema dalam puisi, fotosintesis, trigonometri, dll..." required></textarea>
+           <p class="text-xs text-gray-500">Jelaskan materi secara singkat dan jelas</p>
+          </div><!-- Masalah -->
+          <div class="space-y-2"><label for="masalah-input" class="block text-sm font-semibold text-gray-700">❓ Masalah yang diberikan ke murid</label> <textarea id="masalah-input" class="w-full p-4 border-2 border-orange-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none text-sm" rows="3" placeholder="Contoh: Analisis tema dalam puisi yang diberikan, buat prediksi hasil fotosintesis, selesaikan soal trigonometri..." required></textarea>
+           <p class="text-xs text-gray-500">Tuliskan masalah atau pertanyaan yang diajukan kepada murid</p>
+          </div><!-- Pilar BK -->
+          <div class="space-y-3"><label class="block text-sm font-semibold text-gray-700">🏛️ Pilar Berpikir Komputasional yang dilatih (pilih minimal 2)</label>
+           <div class="grid sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-lg border-2 border-transparent hover:border-blue-300 transition-colors cursor-pointer"><input type="checkbox" id="pilar-decomposition" value="Dekomposisi (Urai Masalah)" class="pilar-checkbox w-5 h-5 text-blue-600 cursor-pointer"> <label for="pilar-decomposition" class="cursor-pointer flex-1"> <p class="font-medium text-gray-800">📦 Dekomposisi</p><p class="text-xs text-gray-600">Urai Masalah</p></label>
+            </div>
+            <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-lg border-2 border-transparent hover:border-orange-300 transition-colors cursor-pointer"><input type="checkbox" id="pilar-pattern" value="Pengenalan Pola (Lihat Kesamaan)" class="pilar-checkbox w-5 h-5 text-orange-600 cursor-pointer"> <label for="pilar-pattern" class="cursor-pointer flex-1"> <p class="font-medium text-gray-800">🔍 Pengenalan Pola</p><p class="text-xs text-gray-600">Lihat Kesamaan</p></label>
+            </div>
+            <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-lg border-2 border-transparent hover:border-gray-500 transition-colors cursor-pointer"><input type="checkbox" id="pilar-abstraction" value="Abstraksi (Saring Inti)" class="pilar-checkbox w-5 h-5 text-gray-600 cursor-pointer"> <label for="pilar-abstraction" class="cursor-pointer flex-1"> <p class="font-medium text-gray-800">🎯 Abstraksi</p><p class="text-xs text-gray-600">Saring Inti</p></label>
+            </div>
+            <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-lg border-2 border-transparent hover:border-blue-300 transition-colors cursor-pointer"><input type="checkbox" id="pilar-algorithm" value="Algoritma (Susun Cara)" class="pilar-checkbox w-5 h-5 text-blue-600 cursor-pointer"> <label for="pilar-algorithm" class="cursor-pointer flex-1"> <p class="font-medium text-gray-800">📋 Algoritma</p><p class="text-xs text-gray-600">Susun Cara</p></label>
+            </div>
+           </div>
+           <div id="pilar-error" class="text-red-600 text-sm hidden">
+            ⚠️ Pilih minimal 2 pilar
+           </div>
+          </div><!-- Aktivitas Murid -->
+          <div class="space-y-2"><label for="aktivitas-input" class="block text-sm font-semibold text-gray-700">🤖 Kegiatan yang dilakukan murid</label> <textarea id="aktivitas-input" class="w-full p-4 border-2 border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none text-sm" rows="3" placeholder="Contoh: Murid menganalisis puisi secara berkelompok, membuat hipotesis, melakukan eksperimen, dll..." required></textarea>
+           <p class="text-xs text-gray-500">Jelaskan aktivitas konkret yang dilakukan murid</p>
+          </div><!-- Submit Button -->
+          <div class="flex gap-3 pt-4"><button type="submit" id="submit-worksheet-btn" class="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"> 📤 Kirim Lembar Kerja </button> <button type="reset" class="px-6 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 rounded-xl transition-all"> 🔄 Reset </button>
+          </div>
+         </form><!-- Success Message -->
+         <div id="success-message" class="hidden mt-4 p-4 bg-green-100 border-2 border-green-500 rounded-xl">
+          <p class="text-green-700 font-semibold">✅ Lembar kerja berhasil dikirim!</p>
+          <p class="text-green-600 text-sm mt-1">Admin dapat mengunduh data Anda dari bagian data download</p>
+         </div>
+        </div><!-- Admin Download Section -->
+        <div id="admin-download-section" class="bg-gradient-to-br from-purple-50 to-blue-50 rounded-2xl border-2 border-purple-300 p-6 hidden">
+         <div class="flex items-center gap-3 mb-4">
+          <div class="text-3xl">
+           📊
+          </div>
+          <div>
+           <h4 class="text-lg font-bold text-gray-800">Admin - Unduh Data Lembar Kerja</h4>
+           <p class="text-sm text-gray-600">Download semua hasil lembar kerja peserta</p>
+          </div>
+         </div>
+         <div class="grid sm:grid-cols-3 gap-3"><button onclick="downloadWorksheetData('csv')" class="group bg-blue-500 hover:bg-blue-600 text-white rounded-xl p-4 transition-all transform hover:scale-105 text-center">
+           <div class="text-2xl mb-2">
+            📋
+           </div><p class="font-semibold text-sm">Unduh CSV</p><p class="text-xs text-blue-100 mt-1">Excel / Spreadsheet</p></button> <button onclick="downloadWorksheetData('json')" class="group bg-purple-500 hover:bg-purple-600 text-white rounded-xl p-4 transition-all transform hover:scale-105 text-center">
+           <div class="text-2xl mb-2">
+            📄
+           </div><p class="font-semibold text-sm">Unduh JSON</p><p class="text-xs text-purple-100 mt-1">Data lengkap</p></button> <button onclick="downloadWorksheetData('pdf')" class="group bg-red-500 hover:bg-red-600 text-white rounded-xl p-4 transition-all transform hover:scale-105 text-center">
+           <div class="text-2xl mb-2">
+            📑
+           </div><p class="font-semibold text-sm">Unduh PDF</p><p class="text-xs text-red-100 mt-1">Laporan terformat</p></button>
+         </div>
+         <div id="download-status" class="mt-4 text-sm text-gray-600 hidden">
+          <p class="text-center">⏳ Memproses download...</p>
+         </div>
+         <div id="data-count" class="mt-4 p-3 bg-white rounded-lg text-center border border-gray-200">
+          <p class="text-sm text-gray-600">Total lembar kerja yang dikirim: <strong id="total-worksheets">0</strong></p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- Section 6: Penutup -->
+    <section id="penutup" class="scroll-section mb-16">
+     <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+      <div class="bg-gradient-to-r from-blue-500 to-orange-500 px-6 py-5">
+       <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center step-badge"><span class="text-2xl">🎉</span>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-white">Penutup</h2>
+         <p class="text-blue-100 text-sm">Rangkuman dan rencana tindak lanjut</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200">
+         <div class="flex items-center gap-3 mb-3">
+          <div class="text-3xl">
+           🏛️
+          </div>
+          <h4 class="font-bold text-gray-800">4 Pilar BK</h4>
+         </div>
+         <p class="text-gray-700">Dapat diimplementasikan bersama <strong class="text-blue-600">lintas mata pelajaran</strong></p>
+        </div>
+        <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 border border-orange-200">
+         <div class="flex items-center gap-3 mb-3">
+          <div class="text-3xl">
+           ⚙️
+          </div>
+          <h4 class="font-bold text-gray-800">Implementasi</h4>
+         </div>
+         <p class="text-gray-700">Penerapan di kelas dengan <strong class="text-orange-600">tanggung jawab manusia</strong></p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer class="bg-gray-900 text-white py-12">
+    <div class="max-w-6xl mx-auto px-4">
+     <div class="text-center">
+      <div class="flex items-center justify-center gap-3 mb-4 text-2xl">
+       🚀
+      </div>
+      <h3 class="text-xl font-bold mb-2">Workshop Digitalisasi Pembelajaran</h3>
+      <p class="text-gray-400 mb-6">Pendampingan Koding dan Kecerdasan Artifisial</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script>
+    let currentParticipantName = '';
+    let allResponses = [];
+    let isAdminLoggedIn = false;
+    const ADMIN_PASSWORD = 'admin123'; // Kode akses admin - ubah sesuai kebutuhan
+
+    // Default configuration
+    const defaultConfig = {
+      main_title: 'Papan Interaktif Digital Pendampingan Implementasi KKA',
+      subtitle: 'Mengintegrasikan Berpikir Komputasional dalam Pembelajaran Lintas Mata Pelajaran',
+      logo_url: '',
+      background_color: '#ffffff',
+      text_color: '#1f2937',
+      primary_color: '#3b82f6',
+      secondary_color: '#f97316'
+    };
+
+    // Initialize Data SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        allResponses = data || [];
+        updateAllDisplays();
+      }
+    };
+
+    async function initDataSDK() {
+      try {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      } catch (error) {
+        console.error('Error initializing Data SDK:', error);
+      }
+    }
+
+    if (window.dataSdk) {
+      initDataSDK();
+    }
+
+    function openAdminModal() {
+      document.getElementById('participant-modal').classList.remove('active');
+      document.getElementById('admin-modal').classList.add('active');
+      document.getElementById('admin-password').focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.remove('active');
+      document.getElementById('participant-modal').classList.add('active');
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-error').classList.add('hidden');
+    }
+
+    function handleAdminAccess(event) {
+      event.preventDefault();
+      const passwordInput = document.getElementById('admin-password');
+      const password = passwordInput.value.trim();
+
+      if (password === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        document.getElementById('admin-modal').classList.remove('active');
+        document.getElementById('participant-modal').classList.remove('active');
+        document.getElementById('participant-name-display').textContent = '🔐 Mode Admin - Akses Penuh';
+        document.getElementById('admin-error').classList.add('hidden');
+        updateAdminDownloadSectionVisibility();
+      } else {
+        document.getElementById('admin-error').classList.remove('hidden');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    }
+
+    function handleParticipantIntroductionSubmit(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('participant-name');
+      const schoolInput = document.getElementById('participant-school');
+      const subjectInput = document.getElementById('participant-subject');
+      
+      const name = nameInput.value.trim();
+      const school = schoolInput.value.trim();
+      const subject = subjectInput.value.trim();
+
+      if (!name || !school || !subject) {
+        alert('Silakan lengkapi semua data perkenalan Anda');
+        return;
+      }
+
+      currentParticipantName = name;
+      document.getElementById('participant-modal').classList.remove('active');
+      document.getElementById('participant-name-display').textContent = `👤 ${name} • ${school} • ${subject}`;
+    }
+
+    function updateAllDisplays() {
+      updateGuidingQuestionDisplay();
+      updatePeerDiscussionDisplay('peer-discussion-1');
+      updatePeerDiscussionDisplay('peer-discussion-2');
+      updateIndividualReflectionDisplay('individual-1');
+      updateIndividualReflectionDisplay('individual-2');
+      updateIndividualReflectionDisplay('individual-3');
+    }
+
+    function updateGuidingQuestionDisplay() {
+      const container = document.getElementById('responses-guiding-question');
+      if (!container) return;
+
+      const guidingResponses = allResponses.filter(item => item.response_type === 'guiding_question');
+      
+      if (guidingResponses.length === 0) {
+        container.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">Belum ada respon. Jadilah yang pertama!</div>';
+        return;
+      }
+
+      const voteCount = {};
+      guidingResponses.forEach(item => {
+        const answer = item.answer || 'Unknown';
+        voteCount[answer] = (voteCount[answer] || 0) + 1;
+      });
+
+      const total = guidingResponses.length;
+      const colorMap = {
+        'Ya, hanya untuk informatika': { color: 'text-green-600', bg: 'bg-green-50', barColor: 'bg-green-400' },
+        'Tidak, bisa diajarkan lintas mata pelajaran': { color: 'text-blue-600', bg: 'bg-blue-50', barColor: 'bg-blue-400' },
+        'Tidak Tahu': { color: 'text-yellow-600', bg: 'bg-yellow-50', barColor: 'bg-yellow-400' },
+        'Lainnya': { color: 'text-purple-600', bg: 'bg-purple-50', barColor: 'bg-purple-400' }
+      };
+
+      container.innerHTML = Object.entries(voteCount).map(([answer, count]) => {
+        const percentage = Math.round((count / total) * 100);
+        const colors = colorMap[answer] || { color: 'text-gray-600', bg: 'bg-gray-50', barColor: 'bg-gray-400' };
+        return `
+          <div class="${colors.bg} rounded-lg p-4 border border-gray-200">
+            <div class="flex items-center justify-between mb-2">
+              <p class="font-medium ${colors.color} text-sm">${answer}</p>
+              <div class="flex items-center gap-2">
+                <span class="font-bold ${colors.color} text-lg">${count}</span>
+                <span class="text-gray-500 text-sm">(${percentage}%)</span>
+              </div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="${colors.barColor} h-2 rounded-full transition-all duration-300" style="width: ${percentage}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePeerDiscussionDisplay(discussionId) {
+      const container = document.getElementById(`responses-${discussionId}`);
+      if (!container) return;
+
+      const peerResponses = allResponses.filter(item => item.response_type === 'peer_discussion' && item.question_id === discussionId);
+      
+      if (peerResponses.length === 0) {
+        container.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">Belum ada vote. Jadilah yang pertama memilih!</div>';
+        return;
+      }
+
+      const voteCount = {};
+      peerResponses.forEach(item => {
+        const answer = item.answer || 'Unknown';
+        voteCount[answer] = (voteCount[answer] || 0) + 1;
+      });
+
+      const total = peerResponses.length;
+      const colorMap = {
+        'Ya, lebih sering menunjukkan hasil akhir': { color: 'text-red-600', barColor: 'bg-red-400' },
+        'Tidak, sudah seimbang': { color: 'text-yellow-600', barColor: 'bg-yellow-400' },
+        'Tidak tahu / Ragu-ragu': { color: 'text-gray-600', barColor: 'bg-gray-400' },
+        'Ya, diberi kesempatan berpikir sendiri': { color: 'text-green-600', barColor: 'bg-green-400' },
+        'Tidak, langsung diberi contoh': { color: 'text-red-600', barColor: 'bg-red-400' },
+        'Kadang-kadang saja': { color: 'text-blue-600', barColor: 'bg-blue-400' }
+      };
+
+      container.innerHTML = Object.entries(voteCount).map(([answer, count]) => {
+        const percentage = Math.round((count / total) * 100);
+        const colors = colorMap[answer] || { color: 'text-gray-600', barColor: 'bg-gray-400' };
+        return `
+          <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div class="flex items-center justify-between mb-2">
+              <p class="font-medium ${colors.color} text-sm">${answer}</p>
+              <div class="flex items-center gap-2">
+                <span class="font-bold ${colors.color} text-lg">${count}</span>
+                <span class="text-gray-500 text-sm">(${percentage}%)</span>
+              </div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="${colors.barColor} h-2 rounded-full transition-all duration-300" style="width: ${percentage}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateIndividualReflectionDisplay(reflectionId) {
+      const container = document.getElementById(`responses-${reflectionId}`);
+      if (!container) return;
+
+      const reflectionResponses = allResponses.filter(item => item.response_type === 'individual_reflection' && item.question_id === reflectionId);
+      
+      if (reflectionResponses.length === 0) {
+        container.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">Belum ada respon. Jadilah yang pertama!</div>';
+        return;
+      }
+
+      const colorMap = {
+        'individual-1': { bg: 'bg-blue-50', border: 'border-l-blue-500', icon: 'bg-blue-500' },
+        'individual-2': { bg: 'bg-orange-50', border: 'border-l-orange-500', icon: 'bg-orange-500' },
+        'individual-3': { bg: 'bg-gray-100', border: 'border-l-gray-600', icon: 'bg-gray-600' }
+      };
+
+      const colors = colorMap[reflectionId] || { bg: 'bg-gray-50', border: 'border-l-blue-500', icon: 'bg-blue-500' };
+
+      container.innerHTML = reflectionResponses.map((item, index) => `
+        <div class="${colors.bg} rounded-lg p-4 ${colors.border} border-l-4">
+          <div class="flex items-start gap-3">
+            <div class="w-6 h-6 ${colors.icon} rounded-full flex items-center justify-center text-white font-bold text-xs flex-shrink-0 mt-0.5">
+              ${index + 1}
+            </div>
+            <div class="flex-1">
+              <p class="text-xs text-gray-500 mb-1">👤 ${item.participant_name || 'Anonim'}</p>
+              <p class="text-gray-700 text-sm leading-relaxed">${item.answer}</p>
+              <p class="text-gray-400 text-xs mt-2">${new Date(item.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleOtherInput() {
+      const container = document.getElementById('other-input-container');
+      container.classList.toggle('hidden');
+      if (!container.classList.contains('hidden')) {
+        document.getElementById('other-text-input').focus();
+      }
+    }
+
+    async function handleGuidingQuestionVote(event, answer) {
+      event.preventDefault();
+      
+      if (!currentParticipantName) {
+        alert('Silakan masukkan nama Anda terlebih dahulu');
+        return;
+      }
+      
+      try {
+        const result = await window.dataSdk.create({
+          participant_name: currentParticipantName,
+          response_type: 'guiding_question',
+          question_id: 'guiding-question-main',
+          answer: answer,
+          timestamp: new Date().toISOString()
+        });
+
+        if (!result.isOk) {
+          console.error('Error:', result.error);
+          alert('Gagal mengirim vote: ' + (result.error?.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error submitting guiding question vote:', error);
+        alert('Gagal mengirim vote: ' + error.message);
+      }
+    }
+
+    async function handleGuidingQuestionOther(event) {
+      event.preventDefault();
+      
+      if (!currentParticipantName) {
+        alert('Silakan masukkan nama Anda terlebih dahulu');
+        return;
+      }
+
+      const input = document.getElementById('other-text-input');
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      try {
+        const result = await window.dataSdk.create({
+          participant_name: currentParticipantName,
+          response_type: 'guiding_question',
+          question_id: 'guiding-question-main',
+          answer: text,
+          timestamp: new Date().toISOString()
+        });
+
+        if (result.isOk) {
+          input.value = '';
+          document.getElementById('other-input-container').classList.add('hidden');
+        } else {
+          console.error('Error:', result.error);
+          alert('Gagal mengirim jawaban: ' + (result.error?.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error submitting guiding question other:', error);
+        alert('Gagal mengirim jawaban: ' + error.message);
+      }
+    }
+
+    async function handlePeerDiscussionVote(event, discussionId, answer) {
+      event.preventDefault();
+      
+      if (!currentParticipantName) {
+        alert('Silakan masukkan nama Anda terlebih dahulu');
+        return;
+      }
+      
+      try {
+        const result = await window.dataSdk.create({
+          participant_name: currentParticipantName,
+          response_type: 'peer_discussion',
+          question_id: discussionId,
+          answer: answer,
+          timestamp: new Date().toISOString()
+        });
+
+        if (!result.isOk) {
+          console.error('Error:', result.error);
+          alert('Gagal mengirim vote: ' + (result.error?.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error submitting peer discussion vote:', error);
+        alert('Gagal mengirim vote: ' + error.message);
+      }
+    }
+
+    async function handleIndividualReflectionSubmit(event, reflectionId) {
+      event.preventDefault();
+      
+      if (!currentParticipantName) {
+        alert('Silakan masukkan nama Anda terlebih dahulu');
+        return;
+      }
+
+      const input = document.getElementById(`input-${reflectionId}`);
+      const button = document.getElementById(`btn-${reflectionId}`);
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      button.disabled = true;
+      button.textContent = '⏳ Mengirim...';
+
+      try {
+        const result = await window.dataSdk.create({
+          participant_name: currentParticipantName,
+          response_type: 'individual_reflection',
+          question_id: reflectionId,
+          answer: text,
+          timestamp: new Date().toISOString()
+        });
+
+        if (result.isOk) {
+          input.value = '';
+        } else {
+          console.error('Error:', result.error);
+          alert('Gagal mengirim jawaban: ' + (result.error?.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error submitting individual reflection:', error);
+        alert('Gagal mengirim jawaban: ' + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = '✉️ Kirim Jawaban';
+      }
+    }
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const mainTitle = document.getElementById('main-title');
+          if (mainTitle) {
+            mainTitle.innerHTML = (config.main_title || defaultConfig.main_title).replace('Workshop', '<span class="gradient-text">Workshop</span>');
+          }
+          
+          const subtitle = document.getElementById('subtitle');
+          if (subtitle) {
+            subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+          }
+
+          const logoImage = document.getElementById('logo-image');
+          const logoFallback = document.getElementById('logo-fallback');
+          if (config.logo_url && config.logo_url.trim()) {
+            logoImage.src = config.logo_url;
+            logoImage.classList.remove('hidden');
+            logoFallback.classList.add('hidden');
+          } else {
+            logoImage.classList.add('hidden');
+            logoFallback.classList.remove('hidden');
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle],
+          ['logo_url', config.logo_url || defaultConfig.logo_url]
+        ])
+      });
+    }
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Worksheet form handling
+    const worksheetForm = document.getElementById('worksheet-form');
+    if (worksheetForm) {
+      worksheetForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (!currentParticipantName) {
+          alert('Silakan masukkan nama Anda terlebih dahulu');
+          return;
+        }
+
+        // Validate pilar selection
+        const pilarCheckboxes = document.querySelectorAll('.pilar-checkbox:checked');
+        const pilarError = document.getElementById('pilar-error');
+        
+        if (pilarCheckboxes.length < 2) {
+          pilarError.classList.remove('hidden');
+          return;
+        }
+        pilarError.classList.add('hidden');
+
+        const materi = document.getElementById('materi-input').value.trim();
+        const masalah = document.getElementById('masalah-input').value.trim();
+        const aktivitas = document.getElementById('aktivitas-input').value.trim();
+        
+        const pilarArray = Array.from(pilarCheckboxes).map(cb => cb.value).join(', ');
+
+        const submitBtn = document.getElementById('submit-worksheet-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Mengirim...';
+
+        try {
+          const result = await window.dataSdk.create({
+            participant_name: currentParticipantName,
+            response_type: 'worksheet',
+            question_id: 'lembar-kerja-aplikasi',
+            answer: 'worksheet_data',
+            materi: materi,
+            masalah: masalah,
+            pilar_bk: pilarArray,
+            aktivitas_murid: aktivitas,
+            timestamp: new Date().toISOString()
+          });
+
+          if (result.isOk) {
+            document.getElementById('success-message').classList.remove('hidden');
+            worksheetForm.reset();
+            submitBtn.textContent = '✅ Kirim Lembar Kerja';
+            submitBtn.disabled = false;
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+              document.getElementById('success-message').classList.add('hidden');
+            }, 5000);
+          } else {
+            alert('Gagal mengirim lembar kerja: ' + (result.error?.message || 'Unknown error'));
+            submitBtn.textContent = '✅ Kirim Lembar Kerja';
+            submitBtn.disabled = false;
+          }
+        } catch (error) {
+          console.error('Error submitting worksheet:', error);
+          alert('Gagal mengirim lembar kerja: ' + error.message);
+          submitBtn.textContent = '✅ Kirim Lembar Kerja';
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+    // Update data count
+    function updateWorksheetCount() {
+      const worksheetCount = allResponses.filter(r => r.response_type === 'worksheet').length;
+      document.getElementById('total-worksheets').textContent = worksheetCount;
+    }
+
+    // Override onDataChanged to also update worksheet count
+    const originalDataHandler = dataHandler;
+    dataHandler.onDataChanged = function(data) {
+      allResponses = data || [];
+      updateAllDisplays();
+      updateWorksheetCount();
+      updateAdminDownloadSectionVisibility();
+    };
+
+    function updateAdminDownloadSectionVisibility() {
+      const adminSection = document.getElementById('admin-download-section');
+      if (isAdminLoggedIn) {
+        adminSection.classList.remove('hidden');
+      } else {
+        adminSection.classList.add('hidden');
+      }
+    }
+
+    // Download worksheet data functions
+    function downloadWorksheetData(format) {
+      const worksheetData = allResponses.filter(r => r.response_type === 'worksheet');
+      
+      if (worksheetData.length === 0) {
+        alert('⚠️ Belum ada data lembar kerja untuk diunduh');
+        return;
+      }
+
+      try {
+        if (format === 'csv') {
+          downloadAsCSV(worksheetData);
+        } else if (format === 'json') {
+          downloadAsJSON(worksheetData);
+        } else if (format === 'pdf') {
+          downloadAsPDF(worksheetData);
+        }
+      } catch (error) {
+        console.error('Download error:', error);
+        alert('❌ Gagal mengunduh file: ' + error.message);
+      }
+    }
+
+    function downloadAsCSV(data) {
+      try {
+        const headers = ['No', 'Nama Peserta', 'Tanggal & Waktu', 'Materi', 'Masalah', 'Pilar BK', 'Aktivitas Murid'];
+        
+        // Escape CSV values
+        const escapeCSV = (str) => {
+          if (!str) return '';
+          str = str.toString();
+          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+            return '"' + str.replace(/"/g, '""') + '"';
+          }
+          return str;
+        };
+
+        const rows = data.map((item, index) => [
+          index + 1,
+          item.participant_name || 'Anonim',
+          new Date(item.timestamp).toLocaleString('id-ID'),
+          item.materi || '',
+          item.masalah || '',
+          item.pilar_bk || '',
+          item.aktivitas_murid || ''
+        ]);
+
+        let csvContent = headers.map(h => escapeCSV(h)).join(',') + '\r\n';
+        rows.forEach(row => {
+          csvContent += row.map(cell => escapeCSV(cell)).join(',') + '\r\n';
+        });
+
+        const bomUtf8 = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bomUtf8, csvContent], { type: 'text/csv;charset=utf-8;' });
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Lembar-Kerja-${new Date().toISOString().split('T')[0]}.csv`;
+        link.style.display = 'none';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        setTimeout(() => {
+          URL.revokeObjectURL(link.href);
+        }, 100);
+      } catch (error) {
+        console.error('CSV download error:', error);
+        throw error;
+      }
+    }
+
+    function downloadAsJSON(data) {
+      try {
+        const cleanedData = data.map((item, index) => ({
+          no: index + 1,
+          nama_peserta: item.participant_name || 'Anonim',
+          waktu: new Date(item.timestamp).toLocaleString('id-ID'),
+          materi: item.materi || '',
+          masalah: item.masalah || '',
+          pilar_bk: item.pilar_bk || '',
+          aktivitas_murid: item.aktivitas_murid || ''
+        }));
+
+        const jsonString = JSON.stringify(cleanedData, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Lembar-Kerja-${new Date().toISOString().split('T')[0]}.json`;
+        link.style.display = 'none';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        setTimeout(() => {
+          URL.revokeObjectURL(link.href);
+        }, 100);
+      } catch (error) {
+        console.error('JSON download error:', error);
+        throw error;
+      }
+    }
+
+    function downloadAsPDF(data) {
+      try {
+        // Generate HTML-based report with better formatting
+        let htmlContent = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Lembar Kerja</title>
+  <style>
+    body {
+      font-family: 'Times New Roman', serif;
+      margin: 20px;
+      line-height: 1.6;
+      color: #333;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 3px solid #333;
+      padding-bottom: 15px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .header p {
+      margin: 5px 0;
+      font-size: 12px;
+    }
+    .worksheet {
+      page-break-inside: avoid;
+      margin-bottom: 30px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .worksheet-header {
+      background-color: #f5f5f5;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      border-left: 4px solid #0066cc;
+    }
+    .field-label {
+      font-weight: bold;
+      color: #0066cc;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+    .field-content {
+      padding: 10px;
+      background-color: #fafafa;
+      border-left: 2px solid #ccc;
+      margin-bottom: 10px;
+    }
+    @media print {
+      body { margin: 0; }
+      .worksheet { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📋 LAPORAN LEMBAR KERJA INTERAKTIF</h1>
+    <p>Workshop Digitalisasi Pembelajaran - Koding & AI</p>
+    <p>Tanggal Export: ${new Date().toLocaleString('id-ID')}</p>
+    <p>Total Lembar Kerja: ${data.length}</p>
+  </div>
+`;
+
+        data.forEach((item, index) => {
+          htmlContent += `
+  <div class="worksheet">
+    <div class="worksheet-header">
+      🎯 LEMBAR KERJA #${index + 1}
+    </div>
+    
+    <div class="field-label">👤 Nama Peserta:</div>
+    <div class="field-content">${item.participant_name || 'Anonim'}</div>
+    
+    <div class="field-label">🕐 Waktu Kirim:</div>
+    <div class="field-content">${new Date(item.timestamp).toLocaleString('id-ID')}</div>
+    
+    <div class="field-label">📖 Materi yang akan diajarkan:</div>
+    <div class="field-content">${(item.materi || '-').replace(/\n/g, '<br>')}</div>
+    
+    <div class="field-label">❓ Masalah yang diberikan ke murid:</div>
+    <div class="field-content">${(item.masalah || '-').replace(/\n/g, '<br>')}</div>
+    
+    <div class="field-label">🏛️ Pilar Berpikir Komputasional:</div>
+    <div class="field-content">${(item.pilar_bk || '-').replace(/\n/g, '<br>')}</div>
+    
+    <div class="field-label">🤖 Kegiatan yang dilakukan murid:</div>
+    <div class="field-content">${(item.aktivitas_murid || '-').replace(/\n/g, '<br>')}</div>
+  </div>
+`;
+        });
+
+        htmlContent += `
+</body>
+</html>
+`;
+
+        // Convert HTML to PDF-like format using blob
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Lembar-Kerja-${new Date().toISOString().split('T')[0]}.html`;
+        link.style.display = 'none';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        setTimeout(() => {
+          URL.revokeObjectURL(link.href);
+        }, 100);
+      } catch (error) {
+        console.error('PDF download error:', error);
+        throw error;
+      }
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cb04d93b547ce11',t:'MTc3MDYwNzk4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
